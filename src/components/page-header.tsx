@@ -1,23 +1,19 @@
 export function PageHeader({
   title,
   description,
+  action,
 }: {
   title: string;
-  description: string;
+  description?: string;
+  action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-8">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-1 text-slate-600">{description}</p>
+    <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        {description && <p className="mt-1 text-slate-600">{description}</p>}
+      </div>
+      {action}
     </header>
-  );
-}
-
-export function ComingSoon({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-slate-600">
-      <p className="font-medium text-slate-800">Hamarosan elkészül</p>
-      <p className="mt-2">{children}</p>
-    </div>
   );
 }
