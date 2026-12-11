@@ -20,8 +20,28 @@ const migrationsFolder = path.join(process.cwd(), "drizzle");
 
 const globalForDb = globalThis as unknown as { dbPromise?: Promise<Db> };
 
+/**
+ * Az adatbázis címe a környezeti változókból. A Vercel Neon integrációja
+ * DATABASE_URL-t állít be, de ha más előtagot adtál meg
+ * (pl. STORAGE_DATABASE_URL), azt is megtaláljuk.
+ */
+export function getDatabaseUrl(): string | undefined {
+  const env = process.env;
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  if (env.POSTGRES_URL) return env.POSTGRES_URL;
+  const key = Object.keys(env).find(
+    (k) => k.endsWith("_DATABASE_URL") || k.endsWith("_POSTGRES_URL"),
+  );
+  return key ? env[key] : undefined;
+}
+
+/** Hiányzik-e az adatbázis? Vercelen kötelező, helyben a beépítettet használjuk. */
+export function isDatabaseMissing() {
+  return Boolean(process.env.VERCEL) && !getDatabaseUrl();
+}
+
 async function connect(): Promise<Db> {
-  const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+  const url = getDatabaseUrl();
 
   if (url) {
     const { neon } = await import("@neondatabase/serverless");
